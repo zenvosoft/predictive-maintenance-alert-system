@@ -1,0 +1,4 @@
+{{define "content"}}<section class="card narrow left"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+{{choose .D.F "asset_id" "Machine" .D.Assets "required"}}{{input .D.F "at" "Stopped on" "datetime-local" "required"}}{{input .D.F "hours" "Hours of standstill" "number" "required" "step=any" "min=0"}}{{input .D.F "cause" "Cause" "text" "required" "maxlength=500"}}
+<p class="hint">An alert counts as a warning if it was raised in the 90 days before and not settled before the machine stopped.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}

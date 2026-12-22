@@ -1,0 +1,18 @@
+{{define "content"}}{{$a := .D}}
+<div class="page-head"><h1>{{$a.No}} {{template "alertlevel" $a.AlertRow}} {{template "alertstatus" $a.AlertRow}}</h1><div class="actions"><a class="button ghost" href="/points/{{$a.Point.ID}}">Readings</a><button type="button" class="ghost" data-print>Print</button></div></div>
+<section class="card"><dl class="facts">
+<dt>Machine</dt><dd><a href="/machines/{{$a.Asset.ID}}">{{$a.Asset.Label}}</a> {{$a.Asset.Area}}, criticality {{$a.Asset.Criticality}}</dd>
+<dt>Point</dt><dd>{{$a.Point.Name}} <span class="hint">{{$a.Point.Code}}</span></dd>
+<dt>Reason</dt><dd>{{$a.Reason}}</dd>
+<dt>Reading</dt><dd>{{num $a.Value}} {{$a.Unit}} on {{datetime $a.ValueAt}}</dd>{{if ne $a.At $a.ValueAt}}<dt>First raised</dt><dd>by the reading of {{datetime $a.At}}</dd>{{end}}
+{{if ne $a.Status "resolved"}}<dt>Now</dt><dd>{{num $a.Now.Value}} {{$a.Unit}}{{if $a.Calm}}, good again{{else if $a.Now.Reason}}: {{$a.Now.Reason}}{{end}}</dd>{{end}}
+{{if $a.AckBy}}<dt>Taken by</dt><dd>{{$a.AckBy}} on {{datetime $a.AckAt}}</dd>{{end}}
+{{if $a.Plan}}<dt>Plan</dt><dd>{{$a.Plan}} {{$a.Order}}</dd>{{end}}
+{{if $a.Finding}}<dt>Found</dt><dd>{{$a.FindingName}}. {{$a.Note}}</dd><dt>Done</dt><dd>{{datetime $a.DoneAt}}, resolved by {{$a.ResolvedBy}}</dd>{{end}}
+</dl></section>
+{{if and (ne $a.Status "resolved") (can $ "operator")}}<div class="grid two">
+<section class="card"><h2>{{if eq $a.Status "open"}}Take care of it{{else}}Change the plan{{end}}</h2><form method="post" action="/alerts/{{$a.ID}}/acknowledge">{{csrf $}}{{input $a.Ack "plan" "What will be done, and when" "text" "required" "maxlength=300"}}{{input $a.Ack "order" "Work order number in your maintenance system" "text" "maxlength=40"}}<button type="submit">{{if eq $a.Status "open"}}Acknowledge{{else}}Save{{end}}</button></form></section>
+<section class="card"><h2>Resolve</h2><form method="post" action="/alerts/{{$a.ID}}/resolve">{{csrf $}}{{formerror $a.Done}}{{choose $a.Done "finding" "What was found" $a.Findings "required"}}{{input $a.Done "done_at" "Work done or machine checked on" "datetime-local" "required"}}{{textarea $a.Done "note" "Note" "maxlength=1000"}}{{checkbox $a.Done "baseline" "Repaired: start a new baseline for all points of this machine"}}{{input $a.Done "quiet_until" "Not repaired: stay quiet until (at most 90 days)" "date"}}<p class="hint">While the system is quiet, only a higher level raises a new alert.</p><button type="submit">Resolve</button></form></section>
+</div>{{end}}
+{{template "history" .D.History}}
+{{end}}

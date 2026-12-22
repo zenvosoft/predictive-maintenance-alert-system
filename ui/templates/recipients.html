@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>Recipients of alerts</h1><div class="actions">{{if can $ "admin"}}<a class="button ghost" href="/mail">Mail server</a>{{end}}<a class="button" href="/recipients/new">Add recipient</a></div></div>
+{{if not .D.On}}<p class="notice">No mail server is set up, so no messages are sent.{{if not (can $ "admin")}} An administrator can set it up.{{end}}</p>{{end}}
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Address</th><th>Gets</th><th>Area</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{.Name}}{{if not .Active}} {{badge "muted" "Off"}}{{end}}</td><td>{{.Email}}</td><td>{{if eq .Level 3}}Alarms only{{else}}Warnings and alarms{{end}}</td><td>{{if .Area}}{{.Area}}{{else}}all{{end}}</td><td class="actions"><a href="/recipients/{{.ID}}/edit">Edit</a>{{if $.D.On}}<form method="post" action="/recipients/{{.ID}}/test">{{csrf $}}<button type="submit" class="ghost">Send test</button></form>{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No recipients yet.</td></tr>{{end}}</tbody></table></div>
+<h2>Latest messages</h2><div class="table-wrap"><table><thead><tr><th>Created</th><th>To</th><th>Subject</th><th>State</th></tr></thead><tbody>
+{{range .D.Mails}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.To}}</td><td>{{if .AlertID}}<a href="/alerts/{{.AlertID}}">{{.Subject}}</a>{{else}}{{.Subject}}{{end}}</td><td>{{if not .SentAt.IsZero}}{{badge "good" "Sent"}} {{datetime .SentAt}}{{else if .GivenUp}}{{badge "bad" "Given up"}} {{.Problem}}{{else if .Problem}}{{badge "warn" "Tried"}} {{.Tries}} times, next {{datetime .Next}}. {{.Problem}}{{else}}{{badge "info" "Waiting"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No messages yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

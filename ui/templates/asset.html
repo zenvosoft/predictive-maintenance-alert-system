@@ -1,0 +1,14 @@
+{{define "content"}}{{$a := .D}}
+<div class="page-head"><h1>{{$a.Label}} {{badge $a.LevelKind $a.LevelText}}</h1><div class="actions">{{if and $a.Active (can $ "operator")}}<a class="button" href="/machines/{{$a.ID}}/measure">Enter readings</a><a class="button ghost" href="/machines/{{$a.ID}}/work">Record work</a><a class="button ghost" href="/breakdowns/new?asset={{$a.ID}}">Record breakdown</a>{{end}}{{if can $ "supervisor"}}<a class="button ghost" href="/machines/{{$a.ID}}/edit">Edit</a>{{end}}</div></div>
+<section class="card"><dl class="facts"><dt>Area</dt><dd>{{$a.Area}}</dd><dt>Type</dt><dd>{{$a.Kind}}</dd><dt>Criticality</dt><dd>{{$a.Criticality}}</dd>{{if $a.Speed}}<dt>Speed</dt><dd>{{num $a.Speed}} 1/min</dd>{{end}}{{if $a.Note}}<dt>Note</dt><dd>{{$a.Note}}</dd>{{end}}</dl></section>
+<div class="page-head"><h2>Measuring points</h2><div class="actions">{{if and $a.Active (can $ "supervisor")}}<a class="button" href="/machines/{{$a.ID}}/points/new">Add point</a>{{end}}</div></div>
+<div class="table-wrap"><table><thead><tr><th>Point</th><th>State</th><th class="num">Last value</th><th class="num">Baseline</th><th class="num">Change</th><th class="num">Warning / alarm</th><th>Days to alarm limit</th><th>Last reading</th><th>Next</th></tr></thead><tbody>
+{{range $a.Points}}<tr><td><a href="/points/{{.ID}}">{{.Code}}</a> {{.Name}}</td><td>{{badge .LevelKind .LevelText}} {{.Verdict.Reason}}</td><td class="num">{{if .Verdict.Level}}{{num .Verdict.Value}} {{.Limits.Unit}}{{if .Relative}} rise{{end}}{{end}}</td><td class="num">{{if .Verdict.HasBase}}{{num .Verdict.Baseline}}{{else}}{{.Verdict.Based}} readings so far{{end}}</td><td class="num">{{if .Verdict.HasBase}}{{num .Changed}} {{.Limits.ChangeUnit}}{{end}}</td><td class="num">{{num .Limits.Warn}} / {{num .Limits.Alarm}}</td><td>{{template "left" .}}</td><td>{{if .Verdict.LastAt.IsZero}}never{{else}}{{datetime .Verdict.LastAt}}{{end}}</td><td>{{if .Active}}{{date .Next}}{{end}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No measuring points yet.</td></tr>{{end}}</tbody></table></div>
+<h2>Alerts</h2>{{template "alerttable" $a.Alerts}}
+<div class="grid two">
+<section class="card"><h2>Work</h2>{{range $a.Works}}<p><strong>{{date .At}}</strong> {{.What}} <span class="hint">{{.By}}{{if .Baseline}}, new baseline{{end}}</span></p>{{else}}<p class="empty">No work recorded.</p>{{end}}</section>
+<section class="card"><h2>Breakdowns</h2>{{range $a.Breakdowns}}<p><strong>{{date .At}}</strong> {{num .Hours}} h, {{.Cause}} {{if .AlertID}}<a href="/alerts/{{.AlertID}}">AL-{{.AlertID}}</a> had warned{{else}}<span class="hint">no alert before</span>{{end}}</p>{{else}}<p class="empty">No breakdown recorded.</p>{{end}}</section>
+</div>
+{{template "history" $a.History}}
+{{end}}

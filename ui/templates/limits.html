@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Limits</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/limits/new">Add limits</a>{{end}}</div></div>
+<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Quantity</th><th class="num">Warning</th><th class="num">Alarm</th><th class="num">Change from baseline</th><th>Source</th><th></th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td>{{.Code}}{{if not .Active}} {{badge "muted" "Not in use"}}{{end}}</td><td>{{.Name}}</td><td>{{index $.D.Names .Quantity}}</td><td class="num">{{num .Warn}} {{.Unit}}</td><td class="num">{{num .Alarm}} {{.Unit}}</td><td class="num">{{if .Change}}+{{num .Change}} {{.ChangeUnit}}{{else}}not used{{end}}</td><td>{{.Source}}</td><td>{{if can $ "supervisor"}}<a href="/limits/{{.ID}}/edit">Edit</a>{{end}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No limits yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Take the numbers from the machine's manual, or from the edition of the vibration standard that applies to your machines, such as the ISO 20816 series, and note the source. This application contains no numbers from a standard.</p>
+{{end}}

@@ -1,0 +1,19 @@
+{{define "content"}}
+<div class="page-head"><h1>How good are the alerts?</h1><div class="actions"><a class="button ghost" href="/alerts/export.csv?status=all">Export alerts</a><button type="button" class="ghost" data-print>Print</button></div></div>
+<form class="filters" method="get" action="/reports">{{formerror .D.F}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To" "date"}}<button type="submit">Show</button></form>
+<div class="stats">
+<div class="stat"><strong>{{.D.Raised}}</strong><span>alerts raised</span></div>
+<div class="stat"><strong>{{.D.Resolved}}</strong><span>alerts resolved</span></div>
+<div class="stat"><strong>{{if .D.Resolved}}{{pct .D.RightPercent}}{{else}}-{{end}}</strong><span>of them had a real fault</span></div>
+<div class="stat"><strong>{{if .D.Breakdowns}}{{pct .D.WarnedPercent}}{{else}}-{{end}}</strong><span>of {{len .D.Breakdowns}} breakdowns came after an alert</span></div>
+<div class="stat"><strong>{{num .D.Hours}} h</strong><span>lost in breakdowns</span></div>
+<div class="stat"><strong>{{if .D.React}}{{dur .D.React}}{{else}}-{{end}}</strong><span>until somebody took the alert, average</span></div>
+<div class="stat"><strong>{{if .D.Right}}{{dur .D.Lead}}{{else}}-{{end}}</strong><span>from alert to repair, average</span></div>
+</div>
+<div class="grid two">
+<section class="card"><h2>What was found</h2><table><thead><tr><th>Finding</th><th>Real fault</th><th class="num">Alerts</th></tr></thead><tbody>{{range .D.Findings}}<tr><td>{{.Name}}</td><td>{{if .True}}yes{{else}}no{{end}}</td><td class="num">{{.N}}</td></tr>{{else}}<tr><td colspan="3" class="empty">No resolved alerts.</td></tr>{{end}}</tbody></table></section>
+<section class="card"><h2>Which rule was right</h2><table><thead><tr><th>Raised by</th><th class="num">Resolved</th><th class="num">Real fault</th><th class="num">Share</th></tr></thead><tbody>{{range .D.Kinds}}<tr><td>{{.Kind}}</td><td class="num">{{.Resolved}}</td><td class="num">{{.Right}}</td><td class="num">{{pct .Percent}}</td></tr>{{else}}<tr><td colspan="4" class="empty">No resolved alerts.</td></tr>{{end}}</tbody></table></section>
+</div>
+<h2>Breakdowns without a warning</h2>{{$none := true}}{{range .D.Breakdowns}}{{if not .AlertID}}{{$none = false}}<p><strong>{{date .At}}</strong> <a href="/machines/{{.Asset.ID}}">{{.Asset.Label}}</a>: {{.Cause}}, {{num .Hours}} h</p>{{end}}{{end}}{{if $none}}<p class="empty">None in this period.</p>{{end}}
+<p class="hint">Share with a real fault = resolved alerts with a fault ÷ all alerts resolved in the period × 100. If it is low, limits are too tight or readings disturbed. If breakdowns come without a warning, add points, measure more often or lower the limits. Few alerts make both numbers uncertain.</p>
+{{end}}

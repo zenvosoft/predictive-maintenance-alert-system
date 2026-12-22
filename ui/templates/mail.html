@@ -1,0 +1,4 @@
+{{define "content"}}<section class="card narrow left"><h1>Mail server</h1><form method="post" action="/mail">{{csrf $}}{{formerror .D}}
+{{input .D "addr" "Address as HOST:PORT, empty = send no messages" "text" "maxlength=200"}}{{input .D "from" "Address of the sender" "text" "maxlength=200"}}{{input .D "user" "User for the sign-in, empty = none" "text" "maxlength=200"}}
+<p class="hint">Port 465 uses TLS from the start, other ports switch to TLS if the server offers it. The password is not stored here: set it as SMTP_PASSWORD where this program is started. It is never sent without encryption to another computer.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="/recipients">Cancel</a></div></form></section>{{end}}

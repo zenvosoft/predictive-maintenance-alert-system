@@ -1,0 +1,4 @@
+{{define "content"}}<section class="card"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}<div class="form-grid">
+{{input .D.F "code" "Code" "text" "required" "maxlength=30"}}{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}{{input .D.F "area" "Area" "text" "maxlength=60"}}{{input .D.F "kind" "Type, such as pump, fan or gearbox" "text" "maxlength=60"}}{{choose .D.F "criticality" "Criticality" .D.Criticalities "required"}}{{input .D.F "speed" "Speed, 1/min" "number" "step=any" "min=0"}}</div>
+{{textarea .D.F "note" "Note, such as bearing types and foundation" "maxlength=1000"}}{{if not .D.New}}{{checkbox .D.F "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}

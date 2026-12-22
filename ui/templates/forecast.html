@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>Forecast</h1></div>
+<p>Points whose values rise more than their noise explains, the most urgent first.</p>
+<div class="table-wrap"><table><thead><tr><th>Machine</th><th>Point</th><th class="num">Now</th><th class="num">A week</th><th class="num">Alarm limit</th><th>Reached in</th><th>About</th><th class="num">Days with readings</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/machines/{{.Asset.ID}}">{{.Asset.Code}}</a> {{.Asset.Name}} <span class="hint">{{.Asset.Criticality}}</span></td><td><a href="/points/{{.ID}}">{{.Name}}</a></td><td class="num">{{num .Verdict.Value}} {{.Limits.Unit}}</td><td class="num">+{{num .Verdict.Trend.PerWeek}}</td><td class="num">{{num .Limits.Alarm}}</td><td>{{template "left" .}}</td><td>{{if gt .Verdict.Trend.Left 0.0}}{{date .Verdict.Trend.Reach}}{{end}}</td><td class="num">{{.Verdict.Trend.Days}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No value rises more than its noise.</td></tr>{{end}}</tbody></table></div>
+<section class="card"><h2>How it is calculated</h2><p>Each day counts with the median of its readings, over the last {{.D.Set.WindowDays}} days. At least {{.D.Set.MinDays}} days with readings are needed.</p>
+<p>Slope = median of the slopes between all pairs of days (Theil and Sen). Days left = (alarm limit − trend line on the last day) ÷ slope. A value counts as rising if the Mann-Kendall test finds a rise that noise alone would produce in at most 5 % of cases. The range in brackets uses the 90 % range of the slope; "open" means that the slope could also be close to zero.</p>
+<p class="hint">Damage does not always grow in a straight line. Near the end of a bearing's life, values can jump within days. Treat the date as the latest time to plan for, not as a promise.</p></section>
+{{end}}

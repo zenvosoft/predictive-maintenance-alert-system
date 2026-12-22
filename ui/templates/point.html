@@ -1,0 +1,23 @@
+{{define "content"}}{{$p := .D}}{{$v := .D.Verdict}}{{$u := .D.Limits.Unit}}
+<div class="page-head"><h1>{{$p.Asset.Code}} {{$p.PointRow.Name}} {{badge $p.LevelKind $p.LevelText}}</h1><div class="actions"><a class="button ghost" href="/machines/{{$p.Asset.ID}}">Machine</a><a class="button ghost" href="{{$p.Export}}">Export CSV</a>{{if can $ "supervisor"}}<a class="button ghost" href="/points/{{$p.ID}}/edit">Edit</a>{{end}}</div></div>
+<p>{{$p.Name}}{{if $p.Relative}}, rise above the ambient temperature{{end}}. <span class="hint">{{$p.Code}}, {{if $p.Sensor}}sensor{{else}}by hand{{end}}, every {{$p.Every}}</span></p>
+{{if $v.Reason}}<p class="notice {{if eq $v.Level 3}}bad{{end}}">{{$v.Reason}}{{if $p.AlertID}}. <a href="/alerts/{{$p.AlertID}}">AL-{{$p.AlertID}}</a>{{end}}</p>{{end}}
+<div class="stats">
+<div class="stat"><strong>{{if $v.Level}}{{num $v.Value}}{{else}}-{{end}}</strong><span>{{$u}}, last value</span></div>
+<div class="stat"><strong>{{if $v.HasBase}}{{num $v.Baseline}}{{else}}{{$v.Based}}{{end}}</strong><span>{{if $v.HasBase}}{{$u}}, baseline{{else}}readings for the baseline so far{{end}}</span></div>
+{{if $v.HasBase}}<div class="stat"><strong>{{num $p.Changed}}</strong><span>{{$p.Limits.ChangeUnit}} from baseline</span></div>{{end}}
+<div class="stat"><strong>{{num $p.Limits.Warn}} / {{num $p.Limits.Alarm}}</strong><span>warning / alarm limit, {{$p.Limits.Code}}</span></div>
+{{if $v.Trend.Slope}}<div class="stat"><strong>{{num $v.Trend.PerWeek}}</strong><span>{{$u}} a week, {{if $v.Trend.Rising}}rising{{else}}no clear rise{{end}}</span></div>{{end}}
+{{if gt $v.Trend.Left 0.0}}<div class="stat warn"><strong>{{date $v.Trend.Reach}}</strong><span>alarm limit expected, {{template "left" $p.PointRow}}</span></div>{{end}}
+</div>
+<form class="filters" method="get" action="/points/{{$p.ID}}">{{choose $p.F "days" "Period" $p.Periods "required"}}<button type="submit">Show</button></form>
+{{with $p.Chart}}{{if .Usable}}<section class="card"><svg class="chart" viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="Readings with limits and trend">
+{{if .ShowA}}<path class="alarm" d="M0 {{.Alarm}}H1000"/>{{end}}{{if .ShowW}}<path class="warn" d="M0 {{.Warn}}H1000"/>{{end}}{{if .ShowB}}<path class="base" d="M0 {{.Base}}H1000"/>{{end}}{{if .Begin}}<path class="begin" d="M{{.Begin}} 0V240"/>{{end}}<path d="{{.Line}}"/>{{if .Trend}}<path class="trend" d="{{.Trend}}"/>{{end}}</svg>
+<div class="scale"><span>{{date $p.From}}</span><span>{{num .Bottom}} (bottom) to {{num .Top}} (top) {{$u}}</span><span>{{date $p.To}}</span></div>
+<p class="legend"><span class="alarm">Alarm limit</span><span class="warn">Warning limit</span><span class="base">Baseline</span><span class="trend">Trend</span>{{if .Begin}}<span class="begin">New baseline</span>{{end}}</p></section>{{end}}{{end}}
+<h2>Readings</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th class="num">Value</th>{{if $p.Relative}}<th class="num">Ambient</th><th class="num">Rise</th>{{end}}<th>Machine</th><th>By</th><th></th></tr></thead><tbody>
+{{range $p.Rows}}<tr{{if .Void}} class="void"{{end}}><td>{{datetime .At}}</td><td class="num">{{num .Value}} {{$u}}</td>{{if $p.Relative}}<td class="num">{{num .Ambient}}</td><td class="num">{{num .Judged}}</td>{{end}}<td>{{if .Running}}running{{else}}stopped, not judged{{end}}{{if .Before}} <span class="hint">before the baseline</span>{{end}}</td><td>{{.By}}</td><td>{{if .Void}}Declared wrong: {{.VoidReason}}{{end}}{{if can $ "supervisor"}}<form method="post" action="/readings/{{.ID}}/void" class="mark">{{csrf $}}{{if .Void}}<button type="submit" class="ghost">Restore</button>{{else}}<input name="reason" aria-label="Why the reading is wrong" placeholder="Reason" required maxlength="200"><button type="submit" class="ghost">Wrong</button>{{end}}</form>{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No readings in this period.</td></tr>{{end}}</tbody></table></div>{{pager $p.Pager}}
+<h2>Alerts</h2>{{template "alerttable" $p.Alerts}}
+{{template "history" $p.History}}
+{{end}}

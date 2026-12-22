@@ -1,0 +1,8 @@
+{{define "content"}}
+<div class="page-head"><h1>Machines</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/machines/new">Add machine</a>{{end}}</div></div>
+<form class="filters" method="get" action="/machines">{{input .D.F "q" "Search code, name, area or type" "search"}}<button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Machine</th><th>Area</th><th>Type</th><th>Criticality</th><th>State</th><th class="num">Points</th><th class="num">Late</th><th class="num">Alerts</th><th class="num">Days to alarm limit</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/machines/{{.ID}}">{{.Code}}</a> {{.Name}}</td><td>{{.Area}}</td><td>{{.Kind}}</td><td>{{.Criticality}}</td><td>{{badge .LevelKind .LevelText}}</td><td class="num">{{len .Points}}</td><td class="num">{{if .Late}}{{.Late}}{{end}}</td><td class="num">{{if .Alerts}}{{.Alerts}}{{end}}</td><td class="num">{{if gt .Left 0.0}}{{printf "%.0f" .Left}}{{end}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No machines found.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+<p class="hint">The state of a machine is the worst state of its points. Machines that need attention come first.</p>
+{{end}}

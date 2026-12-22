@@ -1,0 +1,12 @@
+{{define "history"}}<section class="card"><h2>History</h2>
+{{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>{{else}}<p class="empty">Nothing recorded yet.</p>{{end}}</section>{{end}}
+
+{{define "alertlevel"}}{{if eq .Level 3}}{{badge "bad" "Alarm"}}{{else}}{{badge "warn" "Warning"}}{{end}}{{end}}
+
+{{define "alertstatus"}}{{if eq .Status "open"}}{{badge "bad" "Open"}}{{else if eq .Status "acknowledged"}}{{badge "info" "Acknowledged"}}{{else}}{{badge "good" "Resolved"}}{{end}}{{end}}
+
+{{define "alerttable"}}<div class="table-wrap"><table><thead><tr><th>Alert</th><th>Machine</th><th>Point</th><th>Level</th><th>Reason</th><th>Since the reading of</th><th>Status</th></tr></thead><tbody>
+{{range .}}<tr><td><a href="/alerts/{{.ID}}">{{.No}}</a></td><td><a href="/machines/{{.Asset.ID}}">{{.Asset.Code}}</a> {{.Asset.Name}} <span class="hint">{{.Asset.Criticality}}</span></td><td><a href="/points/{{.Point.ID}}">{{.Point.Name}}</a></td><td>{{template "alertlevel" .}}</td><td>{{.Reason}}{{if .Calm}} <span class="hint">Now {{num .Now.Value}} {{.Unit}}, good again.</span>{{end}}</td><td>{{datetime .At}}</td><td>{{template "alertstatus" .}}{{if .Plan}} {{.Plan}}{{end}}{{if .FindingName}} {{.FindingName}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No alerts.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "left"}}{{with .Verdict.Trend}}{{if gt .Left 0.0}}{{printf "%.0f" .Left}} days <span class="hint">({{printf "%.0f" .Early}} to {{if gt .Late 0.0}}{{printf "%.0f" .Late}}{{else}}open{{end}})</span>{{else if .Rising}}limit reached{{end}}{{end}}{{end}}

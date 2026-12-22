@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Measuring route</h1><div class="actions"><a class="button ghost" href="{{if .D.All}}/route{{else}}/route?all=1{{end}}">{{if .D.All}}Only due points{{else}}All points{{end}}</a><button type="button" class="ghost" data-print>Print</button></div></div>
+<p>{{.D.Due}} points are due.</p>
+{{range .D.Groups}}<section class="card"><div class="page-head"><h2><a href="/machines/{{.Asset.ID}}">{{.Asset.Label}}</a> <span class="hint">{{.Asset.Area}}</span></h2>{{if can $ "operator"}}<a class="button" href="/machines/{{.Asset.ID}}/measure">Enter readings</a>{{end}}</div>
+<div class="table-wrap"><table><thead><tr><th>Point</th><th>Last reading</th><th class="num">Last value</th><th>Due</th><th>Value</th></tr></thead><tbody>{{range .Points}}<tr><td><a href="/points/{{.ID}}">{{.Name}}</a></td><td>{{if .Verdict.LastAt.IsZero}}never{{else}}{{date .Verdict.LastAt}}{{end}}</td><td class="num">{{if .Verdict.Level}}{{num .Verdict.Value}}{{end}} {{.Limits.Unit}}</td><td>{{date .Next}}{{if .Late}} {{badge "warn" "Due"}}{{end}}</td><td class="blank"></td></tr>{{end}}</tbody></table></div></section>
+{{else}}<p class="empty">Nothing to measure now.</p>{{end}}
+{{end}}

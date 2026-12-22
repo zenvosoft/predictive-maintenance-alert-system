@@ -1,0 +1,3 @@
+{{define "content"}}<section class="card narrow left"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "name" "Name" "text" "required" "maxlength=100"}}{{input .D.F "email" "E-mail address" "email" "required" "maxlength=200"}}{{choose .D.F "level" "Gets" .D.Levels "required"}}{{input .D.F "area" "Only for the area, empty = all" "text" "maxlength=60"}}{{if not .D.New}}{{checkbox .D.F "active" "Send messages"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}

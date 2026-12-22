@@ -1,0 +1,6 @@
+{{define "content"}}<section class="card narrow left"><h1>{{.D.Title}}</h1><p>{{.D.Asset.Name}}{{if .D.Asset.Speed}}, {{num .D.Asset.Speed}} 1/min{{end}}</p>
+{{if .D.Points}}<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}{{$f := .D.F}}
+{{input $f "at" "Time" "datetime-local" "required"}}{{checkbox $f "running" "The machine runs at its usual load"}}{{if .D.Rise}}{{input $f "ambient" "Ambient temperature" "number" "step=any"}}{{end}}
+{{range .D.Points}}{{input $f (printf "v%d" .ID) (printf "%s, %s" .Name .Limits.Unit) "number" "step=any" "inputmode=decimal"}}<p class="hint">{{if .Verdict.Level}}Last: {{num .Verdict.Value}}{{if .Relative}} rise{{end}} on {{date .Verdict.At}}. {{end}}Warning {{num .Limits.Warn}}, alarm {{num .Limits.Alarm}}{{if .Relative}} rise{{end}}.</p>{{end}}
+<p class="hint">Leave a value empty if you did not measure it. Readings of a stopped machine are kept but not judged.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form>{{else}}<p class="empty">This machine has no points that are measured by hand.</p><a class="button ghost" href="{{.D.Back}}">Back</a>{{end}}</section>{{end}}

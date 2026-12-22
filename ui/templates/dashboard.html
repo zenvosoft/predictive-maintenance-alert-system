@@ -1,0 +1,19 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/route">Measuring route</a>{{end}}</div></div>
+<div id="live" data-refresh="60">
+<div class="stats">
+<div class="stat {{if index .D.Count 3}}bad{{end}}"><strong>{{index .D.Count 3}}</strong><span>machines in alarm</span></div>
+<div class="stat {{if index .D.Count 2}}warn{{end}}"><strong>{{index .D.Count 2}}</strong><span>machines with a warning</span></div>
+<div class="stat"><strong>{{index .D.Count 1}}</strong><span>machines good</span></div>
+<div class="stat"><strong>{{index .D.Count 0}}</strong><span>machines without a reading</span></div>
+<div class="stat {{if .D.Open}}bad{{end}}"><strong>{{.D.Open}}</strong><span>alerts nobody has taken</span></div>
+<div class="stat {{if .D.Late}}warn{{end}}"><strong>{{.D.Late}}</strong><span>points due on the route</span></div>
+<div class="stat {{if .D.Silent}}warn{{end}}"><strong>{{.D.Silent}}</strong><span>silent sensors</span></div>
+</div>
+{{if .D.Empty}}<section class="card"><h2>Start here</h2><ol><li>Add <a href="/limits">limits</a> for your classes of machines.</li><li>Add your <a href="/machines">machines</a> and their measuring points.</li><li>Measure on the <a href="/route">route</a>, or let sensors send their readings.</li></ol></section>{{end}}
+<h2>Unresolved alerts</h2>{{template "alerttable" .D.Alerts}}<p><a href="/alerts">All alerts</a></p>
+<div class="grid two">
+<section class="card"><h2>Machines to look at</h2>{{range .D.Assets}}<p>{{badge .LevelKind .LevelText}} <a href="/machines/{{.ID}}">{{.Label}}</a> <span class="hint">{{.Area}} {{.Criticality}}</span></p>{{else}}<p class="empty">No machine is above its limits.</p>{{end}}</section>
+<section class="card"><h2>Rising values</h2>{{range .D.Trends}}<p><a href="/points/{{.ID}}">{{.Asset.Code}} {{.Name}}</a>: {{num .Verdict.Value}} {{.Limits.Unit}}, {{template "left" .}}</p>{{else}}<p class="empty">No value rises more than its noise.</p>{{end}}<p><a href="/forecast">Forecast</a></p></section>
+</div></div>
+{{end}}

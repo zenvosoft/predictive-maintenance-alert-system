@@ -1,0 +1,4 @@
+{{define "content"}}<section class="card narrow left"><h1>{{.D.Title}}</h1><p>For work that no alert had asked for, such as a planned bearing change. Work after an alert is recorded there.</p><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror .D.F}}
+{{input .D.F "at" "Done on" "datetime-local" "required"}}{{input .D.F "what" "Work" "text" "required" "maxlength=500"}}{{checkbox .D.F "baseline" "Start a new baseline for all points"}}
+<p class="hint">Choose this after work that changes vibration or temperature. Older readings stay visible, but no longer count.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}
